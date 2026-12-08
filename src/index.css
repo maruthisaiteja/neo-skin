@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "@fontsource/jost/300.css";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/jost/500.css";
+@import "@fontsource/jost/600.css";
+@import "@fontsource/jost/700.css";
+@import "@fontsource/bodoni-moda/400.css";
+@import "@fontsource/bodoni-moda/400-italic.css";
+@import "@fontsource/bodoni-moda/500-italic.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+:root {
+  /* Authentic NeoSkin Brand Colors */
+  --ns-orange: #f0751a;
+  --ns-orange-hover: #d86410;
+  --ns-peach: #e69472;
+  --ns-blush: #fff5f2;
+  --ns-blush-deep: #fce9e2;
+  --ns-white: #ffffff;
+  --ns-surface: #fafafa;
+  --ns-border: #edeff0;
+  --ns-border-warm: rgba(230, 148, 114, 0.28);
+  --ns-charcoal: #1c1917;
+  --ns-dark: #181818;
+  --ns-ink: #222327;
+  --ns-body: #333333;
+  --ns-slate: #3d3c37;
+  --ns-muted: #585858;
+  --ns-subtle: #7a7a7a;
+  --ns-footer-muted: #b5b0ac;
+
+  /* Motion & Radii */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-card: 0 10px 30px -12px rgba(28, 25, 23, 0.08), 0 2px 8px -2px rgba(28, 25, 23, 0.04);
+  --shadow-card-hover: 0 24px 48px -16px rgba(28, 25, 23, 0.14), 0 8px 20px -6px rgba(240, 117, 26, 0.12);
+}
+
+html {
+  background-color: var(--ns-white);
+  color: var(--ns-ink);
+  font-family: "Jost", system-ui, -apple-system, sans-serif;
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ns-white);
+  color: var(--ns-ink);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: rgba(240, 117, 26, 0.18);
+  color: var(--ns-charcoal);
+}
+
+/* Custom subtle NeoSkin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ns-blush);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ns-peach);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ns-orange);
+}
+
+.font-serif-accent {
+  font-family: "Bodoni Moda", Georgia, serif;
+}
+
+.font-mono-spec {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Beauty Categories specular button sheen */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s var(--ease-editorial);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.btn-sheen:hover::before {
+  transform: translateX(130%);
+}
+
+/* Marquee track */
+@keyframes neoskin-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: neoskin-marquee 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Orbiting ring subtle pulse */
+@keyframes hotspot-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-hotspot-ping {
+  animation: hotspot-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-hotspot-ping {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+.catalyst/
+.catalystrc
+catalyst.json
+cli-config.json
+.impeccable/
+tsconfig.tsbuildinfo
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
