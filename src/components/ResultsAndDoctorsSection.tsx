@@ -1,102 +1,109 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Quotes, CheckCircle, Sparkle, ShieldCheck, ArrowsLeftRight } from '@phosphor-icons/react';
+import {
+  Quotes,
+  CheckCircle,
+  Sparkle,
+  ShieldCheck,
+  ArrowsLeftRight,
+  ArrowDown,
+} from '@phosphor-icons/react';
 import { CLINICAL_TIMELINE, DOCTORS } from '../data/neoskinData';
 
-export function ResultsAndDoctorsSection() {
+interface ResultsStageSectionProps {
+  onExploreGallery?: () => void;
+}
+
+export function ResultsStageSection({ onExploreGallery }: ResultsStageSectionProps) {
   const [activePhase, setActivePhase] = useState(0);
-  const [claritySlider, setClaritySlider] = useState(64);
+  const [claritySlider, setClaritySlider] = useState(50);
   const activeMilestone = CLINICAL_TIMELINE[activePhase] ?? CLINICAL_TIMELINE[0];
 
   return (
-    <>
-      {/* Dark Visual Clinical Results & Interactive Clarity Stage */}
-      <section
-        id="results"
-        className="scroll-mt-24 bg-[#1C1917] py-16 text-white sm:py-24"
-      >
-        <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left: Visual Mosaic + Interactive Clarity Compare */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-[#222327]"
-              >
+    <section
+      id="results"
+      className="scroll-mt-24 bg-[#1C1917] py-16 text-white sm:py-24"
+    >
+      <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left: Clinic Suite + Real NeoSkin Pigmentation Before/After Compare */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden rounded-2xl border border-white/10 bg-[#222327]"
+            >
+              <img
+                src="/images/clinic-suite.jpg"
+                alt="NeoSkin Kondapur sterile consultation and laser suite"
+                className="h-64 w-full object-cover sm:h-72"
+              />
+              <div className="p-4">
+                <p className="font-mono-spec text-xs text-[#E69472]">TVRR Majestic · Floor 4</p>
+                <p className="mt-1 text-sm font-medium text-white">
+                  Private clinical suites designed for quiet comfort
+                </p>
+              </div>
+            </motion.div>
+
+            {/* Real NeoSkin Pigmentation Case Slider */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ delay: 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden rounded-2xl border border-white/10 bg-[#222327] sm:translate-y-4"
+            >
+              <div className="relative h-64 w-full overflow-hidden sm:h-72">
                 <img
-                  src="/images/clinic-suite.jpg"
-                  alt="NeoSkin Kondapur sterile consultation and laser suite"
-                  className="h-64 w-full object-cover sm:h-72"
+                  src="/images/gallery/pigmentation-treatment-before.webp"
+                  alt="Facial pigmentation before NeoSkin treatment"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
-                <div className="p-4">
-                  <p className="font-mono-spec text-xs text-[#E69472]">TVRR Majestic · Floor 4</p>
-                  <p className="mt-1 text-sm font-medium text-white">
-                    Private clinical suites designed for quiet comfort
-                  </p>
-                </div>
-              </motion.div>
+                <img
+                  src="/images/gallery/pigmentation-treatment-after.webp"
+                  alt="Clear even skin tone after NeoSkin pigmentation treatment"
+                  style={{ clipPath: `inset(0 0 0 ${claritySlider}%)` }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div
+                  style={{ left: `${claritySlider}%` }}
+                  className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(0,0,0,0.5)]"
+                />
+                <span className="font-mono-spec absolute top-3 left-3 rounded-full bg-[#1C1917]/82 px-2.5 py-1 text-[10px] text-[#EDEFF0]">
+                  Before
+                </span>
+                <span className="font-mono-spec absolute top-3 right-3 rounded-full bg-[#F0751A] px-2.5 py-1 text-[10px] font-semibold text-white">
+                  After
+                </span>
+              </div>
 
-              {/* Interactive Skin Barrier Clarity Preview */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                transition={{ delay: 0.08, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-[#222327] sm:translate-y-4"
-              >
-                <div className="relative h-64 w-full overflow-hidden sm:h-72">
-                  {/* Treated Luminosity Layer */}
-                  <img
-                    src="/images/results-clarity.jpg"
-                    alt="Even-toned radiant skin texture result after clinical dermatology care"
-                    className="h-full w-full object-cover"
-                  />
-                  {/* Baseline Comparison Layer (muted dull/untreated preview on left) */}
-                  <div
-                    style={{ width: `${100 - claritySlider}%` }}
-                    className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-[#F0751A]"
-                  >
-                    <img
-                      src="/images/results-clarity.jpg"
-                      alt=""
-                      className="h-full w-full max-w-none object-cover brightness-90 contrast-90 saturate-75"
-                      style={{ width: '400px' }}
-                    />
-                  </div>
-                  <span className="font-mono-spec absolute top-3 left-3 rounded-full bg-[#1C1917]/80 px-2.5 py-1 text-[10px] text-[#EDEFF0]">
-                    Baseline
+              <div className="space-y-2 p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1 font-medium text-[#E69472]">
+                    <ArrowsLeftRight size={14} />
+                    Pigmentation case compare
                   </span>
-                  <span className="font-mono-spec absolute top-3 right-3 rounded-full bg-[#F0751A] px-2.5 py-1 text-[10px] font-semibold text-white">
-                    Post-Protocol
-                  </span>
+                  <span className="font-mono-spec text-[#F0751A]">{claritySlider}%</span>
                 </div>
+                <input
+                  aria-label="Slide to compare before and after pigmentation treatment"
+                  type="range"
+                  min={8}
+                  max={92}
+                  value={claritySlider}
+                  onChange={(e) => setClaritySlider(Number(e.target.value))}
+                  className="w-full accent-[#F0751A]"
+                />
+              </div>
+            </motion.div>
+          </div>
 
-                <div className="space-y-2 p-4">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1 font-medium text-[#E69472]">
-                      <ArrowsLeftRight size={14} />
-                      Slide clarity preview
-                    </span>
-                    <span className="font-mono-spec text-[#F0751A]">{claritySlider}%</span>
-                  </div>
-                  <input
-                    aria-label="Adjust skin clarity comparison"
-                    type="range"
-                    min={15}
-                    max={92}
-                    value={claritySlider}
-                    onChange={(e) => setClaritySlider(Number(e.target.value))}
-                    className="w-full accent-[#F0751A]"
-                  />
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Right: Interactive 8-Week Milestone Switcher + Verified Review */}
-            <div className="space-y-6 lg:col-span-6 lg:pl-6">
+          {/* Right: Interactive 8-Week Milestone Switcher + Verified Review */}
+          <div className="space-y-6 lg:col-span-6 lg:pl-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className="text-3xl leading-[1.1] font-semibold tracking-[-0.02em] text-white sm:text-5xl">
                   Visible progression across{' '}
@@ -109,6 +116,18 @@ export function ResultsAndDoctorsSection() {
                   remodeling.
                 </p>
               </div>
+            </div>
+
+            {onExploreGallery && (
+              <button
+                type="button"
+                onClick={onExploreGallery}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#F0751A]/50 bg-[#F0751A]/15 px-4 py-2 text-xs font-semibold text-[#E69472] transition-colors hover:bg-[#F0751A] hover:text-white"
+              >
+                <span>Browse all 13 Before &amp; After client cases below</span>
+                <ArrowDown size={14} />
+              </button>
+            )}
 
               {/* Interactive Milestone Tabs */}
               <div className="grid grid-cols-3 gap-2">
@@ -174,9 +193,12 @@ export function ResultsAndDoctorsSection() {
           </div>
         </div>
       </section>
+  );
+}
 
-      {/* Doctors & Medical Team Section */}
-      <section id="doctors" className="scroll-mt-24 bg-[#FFF5F2] py-16 sm:py-24">
+export function DoctorsSection() {
+  return (
+    <section id="doctors" className="scroll-mt-24 bg-[#FFF5F2] py-16 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -233,6 +255,5 @@ export function ResultsAndDoctorsSection() {
           </div>
         </div>
       </section>
-    </>
   );
 }

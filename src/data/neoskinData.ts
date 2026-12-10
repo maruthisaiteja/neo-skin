@@ -47,6 +47,32 @@ export interface FaqItem {
   answer: string;
 }
 
+export type GalleryCategoryId =
+  | 'all'
+  | 'acne-scars'
+  | 'pigmentation-tone'
+  | 'hair-regrowth'
+  | 'brows-lips';
+
+export interface BeforeAfterCase {
+  id: string;
+  category: Exclude<GalleryCategoryId, 'all'>;
+  categoryLabel: string;
+  title: string;
+  clinicalNote: string;
+  layoutMode: 'split-pair' | 'composite';
+  beforeImage?: string;
+  afterImage?: string;
+  compositeImage?: string;
+  compareDefaultSplit?: number;
+  supportsWipe?: boolean;
+  stackInSplit?: boolean;
+  containMedia?: boolean;
+  aspectClass: string;
+  matchedTreatment: string;
+  sourceTag: string;
+}
+
 export const KONDAPUR_INFO = {
   brandName: 'NeoSkin',
   subtitle: 'Advanced Medical Cosmetology Centre',
@@ -407,6 +433,206 @@ export const CLINICAL_TIMELINE = [
     phase: 'Weeks 6 – 8',
     title: 'Collagen & Density Remodeling',
     detail: 'Fractional laser, HIFU, or GFC stimulation rebuild smoother texture and thicker hair.',
+  },
+];
+
+export const GALLERY_CATEGORIES: { id: GalleryCategoryId; label: string }[] = [
+  { id: 'all', label: 'All Happy Clients' },
+  { id: 'acne-scars', label: 'Acne & Scars' },
+  { id: 'pigmentation-tone', label: 'Pigmentation & Tone' },
+  { id: 'hair-regrowth', label: 'Hair Regrowth' },
+  { id: 'brows-lips', label: 'Brows & Lips' },
+];
+
+export const BEFORE_AFTER_CASES: BeforeAfterCase[] = [
+  {
+    id: 'acne-scar-remodeling',
+    category: 'acne-scars',
+    categoryLabel: 'Acne & Scars',
+    title: 'Acne Scar Treatment',
+    clinicalNote: 'Visible cheek scar softening and smoother skin texture across treated area.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/acne-scar-treatment-before.webp',
+    afterImage: '/images/gallery/acne-scar-treatment-after.webp',
+    supportsWipe: true,
+    stackInSplit: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Laser Acne & Scar Removal',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'pigmentation-clearance',
+    category: 'pigmentation-tone',
+    categoryLabel: 'Pigmentation & Tone',
+    title: 'Pigmentation Treatment',
+    clinicalNote: 'Targeted patch clearance and brighter cheek uniformity without harsh irritation.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/pigmentation-treatment-before.webp',
+    afterImage: '/images/gallery/pigmentation-treatment-after.webp',
+    supportsWipe: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Pigmentation & Melasma Therapy',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'acne-post-marks',
+    category: 'acne-scars',
+    categoryLabel: 'Acne & Scars',
+    title: 'Acne & Post-Acne Marks',
+    clinicalNote: 'Calm resolution of active inflammatory breakouts and lingering red-brown marks.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/acne-post-acne-marks-before.webp',
+    afterImage: '/images/gallery/acne-post-acne-marks-after.webp',
+    supportsWipe: false,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Laser Acne & Scar Removal',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'hair-regrowth-hairline',
+    category: 'hair-regrowth',
+    categoryLabel: 'Hair Regrowth',
+    title: 'Hair Regrowth · Hairline',
+    clinicalNote: 'Improved temporal hairline coverage and fuller marginal strand growth.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/hair-regrowth-hairline-before.webp',
+    afterImage: '/images/gallery/hair-regrowth-hairline-after.webp',
+    supportsWipe: false,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'GFC & PRP Hair Regrowth',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'hair-regrowth-scalp',
+    category: 'hair-regrowth',
+    categoryLabel: 'Hair Regrowth',
+    title: 'Hair Regrowth · Scalp Density',
+    clinicalNote: 'Denser mid-scalp parting and reduced visible scalp show-through.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/hair-regrowth-scalp-before.webp',
+    afterImage: '/images/gallery/hair-regrowth-scalp-after.webp',
+    supportsWipe: false,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'GFC & PRP Hair Regrowth',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'facial-skin-tone',
+    category: 'pigmentation-tone',
+    categoryLabel: 'Pigmentation & Tone',
+    title: 'Facial Skin Tone Clarity',
+    clinicalNote: 'Documented full-face tone balancing and calmer under-eye and cheek luminosity.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/facial-skin-tone-before.webp',
+    afterImage: '/images/gallery/facial-skin-tone-after.webp',
+    supportsWipe: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Skin Brightening & Medi Facial',
+    sourceTag: 'Documented Outcome · Unconfirmed Protocol',
+  },
+  {
+    id: 'facial-redness-calm',
+    category: 'pigmentation-tone',
+    categoryLabel: 'Pigmentation & Tone',
+    title: 'Facial Redness Reduction',
+    clinicalNote: 'Visible calming across nasal bridge and malar cheeks with gentler skin tone.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/facial-redness-before.webp',
+    afterImage: '/images/gallery/facial-redness-after.webp',
+    supportsWipe: false,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: '10-in-1 HydraFacial',
+    sourceTag: 'Documented Outcome · Unconfirmed Protocol',
+  },
+  {
+    id: 'permanent-eyebrow-case-1',
+    category: 'brows-lips',
+    categoryLabel: 'Brows & Lips',
+    title: 'Permanent Eyebrow Make-Up · Case 01',
+    clinicalNote: 'Micro-stroke brow reconstruction adding crisp arch symmetry over sparse brows.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/permanent-eyebrow-1-before.webp',
+    afterImage: '/images/gallery/permanent-eyebrow-1-after.webp',
+    supportsWipe: false,
+    stackInSplit: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Microblading & Permanent Makeup',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'permanent-eyebrow-case-2',
+    category: 'brows-lips',
+    categoryLabel: 'Brows & Lips',
+    title: 'Permanent Eyebrow Make-Up · Case 02',
+    clinicalNote: 'Balanced brow framing and soft hair-stroke density tailored to eye shape.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/permanent-eyebrow-2-before.webp',
+    afterImage: '/images/gallery/permanent-eyebrow-2-after.webp',
+    supportsWipe: false,
+    stackInSplit: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Microblading & Permanent Makeup',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'lip-pigmentation-case',
+    category: 'brows-lips',
+    categoryLabel: 'Brows & Lips',
+    title: 'Lip Pigmentation Treatment',
+    clinicalNote: 'Neutralization of dark lip borders for an even, natural healthy lip shade.',
+    layoutMode: 'split-pair',
+    beforeImage: '/images/gallery/lip-pigmentation-before.webp',
+    afterImage: '/images/gallery/lip-pigmentation-after.webp',
+    supportsWipe: true,
+    stackInSplit: true,
+    compareDefaultSplit: 50,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Microblading & Permanent Makeup',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'lip-tinting-blush',
+    category: 'brows-lips',
+    categoryLabel: 'Brows & Lips',
+    title: 'Lip Pigmentation & Tinting',
+    clinicalNote: 'Stacked Before & After view demonstrating soft rosy lip blush saturation.',
+    layoutMode: 'composite',
+    compositeImage: '/images/gallery/lip-tinting.webp',
+    containMedia: true,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Microblading & Permanent Makeup',
+    sourceTag: 'NeoSkin Happy Clients · Brochure',
+  },
+  {
+    id: 'lip-post-treatment-day3',
+    category: 'brows-lips',
+    categoryLabel: 'Brows & Lips',
+    title: 'Lip Healing · Right After vs Day 3',
+    clinicalNote: 'Early post-procedure progression showing swelling settling nicely by Day 3.',
+    layoutMode: 'composite',
+    compositeImage: '/images/gallery/lip-post-treatment.webp',
+    containMedia: true,
+    aspectClass: 'aspect-[4/3]',
+    matchedTreatment: 'Microblading & Permanent Makeup',
+    sourceTag: 'Post-Treatment Progress · Brochure',
+  },
+  {
+    id: 'facial-photo-series',
+    category: 'acne-scars',
+    categoryLabel: 'Acne & Scars',
+    title: '4-Stage Facial Progress Series',
+    clinicalNote: 'Sequential four-panel visual tracking of gradual complexion brightening and clarity.',
+    layoutMode: 'composite',
+    compositeImage: '/images/gallery/facial-photo-series.webp',
+    aspectClass: 'aspect-[16/5]',
+    matchedTreatment: '10-in-1 HydraFacial',
+    sourceTag: 'Documented Series · Unconfirmed Protocol',
   },
 ];
 

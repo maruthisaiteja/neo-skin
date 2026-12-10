@@ -9,7 +9,8 @@ import { AdBookingHub } from './components/AdBookingHub';
 import { PillarsSection } from './components/PillarsSection';
 import { InteractiveTreatmentShowcase } from './components/InteractiveTreatmentShowcase';
 import { JourneySection } from './components/JourneySection';
-import { ResultsAndDoctorsSection } from './components/ResultsAndDoctorsSection';
+import { ResultsStageSection, DoctorsSection } from './components/ResultsAndDoctorsSection';
+import { HappyClientsGallerySection } from './components/HappyClientsGallerySection';
 import { FaqAndLocationFooter } from './components/FaqAndLocationFooter';
 import type { TreatmentPillarId } from './data/neoskinData';
 
@@ -111,7 +112,9 @@ export default function App() {
           onBookTreatment={handleBookTreatment}
         />
         <JourneySection onBookClick={() => handleBookTreatment()} />
-        <ResultsAndDoctorsSection />
+        <ResultsStageSection onExploreGallery={() => scrollToSection('happy-clients')} />
+        <HappyClientsGallerySection onBookTreatment={handleBookTreatment} />
+        <DoctorsSection />
         <FaqAndLocationFooter
           onJumpToBooking={() => scrollToSection('booking')}
           onScrollTop={() => scrollToSection('hero')}
