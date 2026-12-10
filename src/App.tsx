@@ -7,7 +7,10 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AdBookingHub } from './components/AdBookingHub';
 import { PillarsSection } from './components/PillarsSection';
-import { InteractiveTreatmentShowcase } from './components/InteractiveTreatmentShowcase';
+import {
+  TaglineRevealSection,
+  InteractiveTreatmentShowcase,
+} from './components/InteractiveTreatmentShowcase';
 import { JourneySection } from './components/JourneySection';
 import { ResultsStageSection, DoctorsSection } from './components/ResultsAndDoctorsSection';
 import { HappyClientsGallerySection } from './components/HappyClientsGallerySection';
@@ -18,19 +21,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const lenisRef = useRef<Lenis | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activePillar, setActivePillar] = useState<'all' | TreatmentPillarId>('skin');
   const [selectedTreatment, setSelectedTreatment] = useState('10-in-1 HydraFacial @ ₹999');
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      const onScrollFallback = () => {
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(docHeight > 0 ? window.scrollY / docHeight : 0);
-      };
-      window.addEventListener('scroll', onScrollFallback, { passive: true });
-      return () => window.removeEventListener('scroll', onScrollFallback);
+      return;
     }
 
     const lenis = new Lenis({
@@ -40,9 +37,8 @@ export default function App() {
     });
     lenisRef.current = lenis;
 
-    lenis.on('scroll', (instance: Lenis) => {
+    lenis.on('scroll', () => {
       ScrollTrigger.update();
-      setScrollProgress(instance.progress ?? 0);
     });
 
     const tick = (time: number) => {
@@ -94,7 +90,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-[#222327]">
       <Preloader onComplete={() => ScrollTrigger.refresh()} />
-      <Navbar scrollProgress={scrollProgress} onNavigate={scrollToSection} />
+      <Navbar onNavigate={scrollToSection} />
 
       <main id="main-content">
         <HeroSection
@@ -106,6 +102,8 @@ export default function App() {
           onSelectTreatment={setSelectedTreatment}
         />
         <PillarsSection onSelectPillar={handleSelectPillar} />
+        <TaglineRevealSection />
+        <HappyClientsGallerySection onBookTreatment={handleBookTreatment} />
         <InteractiveTreatmentShowcase
           activePillar={activePillar}
           onChangePillar={setActivePillar}
@@ -113,7 +111,6 @@ export default function App() {
         />
         <JourneySection onBookClick={() => handleBookTreatment()} />
         <ResultsStageSection onExploreGallery={() => scrollToSection('happy-clients')} />
-        <HappyClientsGallerySection onBookTreatment={handleBookTreatment} />
         <DoctorsSection />
         <FaqAndLocationFooter
           onJumpToBooking={() => scrollToSection('booking')}

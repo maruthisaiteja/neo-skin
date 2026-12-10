@@ -6,7 +6,7 @@ import {
   Sparkle,
   ShieldCheck,
   ArrowsLeftRight,
-  ArrowDown,
+  ArrowUp,
 } from '@phosphor-icons/react';
 import { CLINICAL_TIMELINE, DOCTORS } from '../data/neoskinData';
 
@@ -124,8 +124,8 @@ export function ResultsStageSection({ onExploreGallery }: ResultsStageSectionPro
                 onClick={onExploreGallery}
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#F0751A]/50 bg-[#F0751A]/15 px-4 py-2 text-xs font-semibold text-[#E69472] transition-colors hover:bg-[#F0751A] hover:text-white"
               >
-                <span>Browse all 13 Before &amp; After client cases below</span>
-                <ArrowDown size={14} />
+                <span>Open Before &amp; After Outcomes Theater</span>
+                <ArrowUp size={14} />
               </button>
             )}
 

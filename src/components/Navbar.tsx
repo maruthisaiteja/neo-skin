@@ -4,20 +4,20 @@ import { List, X, PhoneCall, ArrowUpRight, MapPin } from '@phosphor-icons/react'
 import { KONDAPUR_INFO } from '../data/neoskinData';
 
 interface NavbarProps {
-  scrollProgress: number;
   onNavigate: (id: string) => void;
 }
 
 const NAV_LINKS = [
   { id: 'booking', label: 'Consult' },
   { id: 'pillars', label: 'Treatments' },
+  { id: 'happy-clients', label: 'Outcomes' },
+  { id: 'treatments-directory', label: 'Protocols' },
   { id: 'journey', label: 'Journey' },
-  { id: 'results', label: 'Results' },
   { id: 'doctors', label: 'Doctors' },
   { id: 'kondapur', label: 'Visit' },
 ];
 
-export function Navbar({ scrollProgress, onNavigate }: NavbarProps) {
+export function Navbar({ onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -81,13 +81,6 @@ export function Navbar({ scrollProgress, onNavigate }: NavbarProps) {
 
             {/* Right controls */}
             <div className="flex items-center gap-2.5">
-              <span
-                className="font-mono-spec hidden rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-[#585858] ring-1 ring-[#E69472]/25 xl:inline-block"
-                aria-label={`Page scroll progress ${Math.round(scrollProgress * 100)} percent`}
-              >
-                {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
-              </span>
-
               <a
                 href={KONDAPUR_INFO.phoneHref}
                 className="hidden items-center gap-1.5 rounded-full border border-[#E69472]/35 bg-white/85 px-3.5 py-2 text-xs font-medium text-[#222327] transition-colors duration-200 hover:border-[#F0751A] hover:text-[#F0751A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0751A] sm:inline-flex"

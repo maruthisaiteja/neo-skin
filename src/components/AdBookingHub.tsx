@@ -22,10 +22,15 @@ interface AdBookingHubProps {
   onSelectTreatment: (value: string) => void;
 }
 
-const TIME_SLOTS = ['10:00 AM – 01:00 PM', '01:00 PM – 04:00 PM', '04:00 PM – 07:00 PM'];
+const TIME_SLOTS = [
+  { label: 'Morning', hours: '10 AM – 1 PM', value: '10:00 AM – 01:00 PM' },
+  { label: 'Afternoon', hours: '1 PM – 4 PM', value: '01:00 PM – 04:00 PM' },
+  { label: 'Evening', hours: '4 PM – 7 PM', value: '04:00 PM – 07:00 PM' },
+];
+
 const CONTACT_MODES = [
-  { id: 'call', label: 'Phone Call' },
   { id: 'whatsapp', label: 'WhatsApp + Call' },
+  { id: 'call', label: 'Phone Call' },
   { id: 'walkin', label: 'Direct Walk-in' },
 ];
 
@@ -54,7 +59,7 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
   const [selectedGoalId, setSelectedGoalId] = useState(CONSULTATION_GOALS[0].id);
   const [selectedDate, setSelectedDate] = useState(upcomingDays[0]?.value ?? '');
   const [customDateMode, setCustomDateMode] = useState(false);
-  const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
+  const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0].value);
   const [contactMode, setContactMode] = useState('whatsapp');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -64,7 +69,6 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
   const [submitted, setSubmitted] = useState(false);
   const [bookingCode, setBookingCode] = useState('');
 
-  // Keep active goal snapshot in sync when user clicks a treatment elsewhere on the page
   useEffect(() => {
     const lower = selectedTreatment.toLowerCase();
     const matched = CONSULTATION_GOALS.find(
@@ -76,24 +80,23 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
         (g.id === 'acne-scars' && (lower.includes('acne') || lower.includes('scar'))) ||
         (g.id === 'pigmentation' && (lower.includes('pigment') || lower.includes('bright'))) ||
         (g.id === 'hair-restoration' && lower.includes('hair')) ||
-        (g.id === 'anti-aging' && (lower.includes('hifu') || lower.includes('aging')))
+        (g.id === 'anti-aging' &&
+          (lower.includes('hifu') || lower.includes('aging') || lower.includes('microblading')))
     );
     if (matched) {
       setSelectedGoalId(matched.id);
     }
   }, [selectedTreatment]);
 
-  // Smooth GSAP entrance for booking hub cards
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.booking-reveal', {
-        y: 26,
+      gsap.from('.booking-workbench-shell', {
+        y: 22,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
+        duration: 0.65,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -124,7 +127,7 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
     let hasError = false;
 
     if (fullName.trim().length < 2) {
-      setNameError('Enter your name (at least 2 characters).');
+      setNameError('Enter your full name (minimum 2 characters).');
       hasError = true;
     } else {
       setNameError('');
@@ -144,24 +147,32 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
       setSubmitting(false);
       setBookingCode(`NS-KDP-${String(Math.floor(1000 + Math.random() * 9000))}`);
       setSubmitted(true);
-    }, 420);
+    }, 380);
   };
+
+  const whatsappHref = useMemo(() => {
+    const msg = encodeURIComponent(
+      `Hi NeoSkin Kondapur team, I reserved Priority Pass ${bookingCode || ''} for ${selectedTreatment} on ${selectedDate} (${timeSlot}). Name: ${fullName}, Mobile: ${phone}.`
+    );
+    return `https://wa.me/918374070909?text=${msg}`;
+  }, [bookingCode, selectedTreatment, selectedDate, timeSlot, fullName, phone]);
 
   return (
     <section
       ref={sectionRef}
       id="booking"
-      className="scroll-mt-20 bg-white py-14 sm:py-20"
+      className="scroll-mt-20 bg-white py-12 sm:py-18"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
-        <div className="grid items-stretch gap-7 lg:grid-cols-12">
-          {/* Left Column: Interactive Concern Triage & Live Clinical Snapshot */}
-          <div className="booking-reveal flex flex-col justify-between rounded-[28px] border border-[#E69472]/35 bg-[#FFF5F2] p-6 sm:p-9 lg:col-span-6">
+        {/* Unified Two-Tone Consultation Workbench */}
+        <div className="booking-workbench-shell grid overflow-hidden rounded-[30px] border border-[#E69472]/35 bg-white shadow-[0_28px_72px_-28px_rgba(28,25,23,0.18)] lg:grid-cols-12">
+          {/* Left Panel: Triage Chips & Protocol Specification Sheet */}
+          <div className="flex flex-col justify-between bg-[#FFF5F2] p-6 sm:p-9 lg:col-span-5">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-spec inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#F0751A] ring-1 ring-[#E69472]/30">
+                <span className="font-mono-spec inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#F0751A] ring-1 ring-[#E69472]/35">
                   <Sparkle size={13} weight="fill" />
-                  Step 1 · Tap Your Skin or Hair Goal
+                  Step 01 · Choose Your Goal
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-[#585858]">
                   <MapPin size={14} weight="fill" className="text-[#F0751A]" />
@@ -169,22 +180,22 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                 </span>
               </div>
 
-              <h2 className="mt-4 text-3xl leading-[1.1] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
+              <h2 className="mt-4 text-3xl leading-[1.08] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
                 Reserve your Kondapur{' '}
                 <span className="font-serif-accent font-normal text-[#F0751A] italic">
                   consultation
                 </span>
               </h2>
-              <p className="mt-2 text-sm text-[#585858] sm:text-base">
-                Pick a concern below to preview the exact US-FDA protocol, session length, and
-                recommended specialist before locking your visit.
+              <p className="mt-2 text-sm leading-relaxed text-[#585858]">
+                Select a skin, hair, or laser focus to inspect the medical device, session timing,
+                and doctor team before locking your slot.
               </p>
 
-              {/* Interactive Goal Chips */}
+              {/* Concern Selector Grid */}
               <div
                 role="group"
                 aria-label="Select skin or hair concern"
-                className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+                className="mt-5 grid grid-cols-2 gap-2.5"
               >
                 {CONSULTATION_GOALS.map((goal) => {
                   const active = goal.id === selectedGoalId;
@@ -194,22 +205,30 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                       type="button"
                       onClick={() => handleGoalSelect(goal.id)}
                       aria-pressed={active}
-                      className={`group relative flex min-h-[58px] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0751A] ${
+                      className={`group flex min-h-[60px] cursor-pointer flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0751A] ${
                         active
-                          ? 'border-[#F0751A] bg-[#1C1917] text-white shadow-[0_12px_26px_-10px_rgba(28,25,23,0.35)]'
-                          : 'border-[#E69472]/30 bg-white text-[#1C1917] hover:border-[#F0751A]'
+                          ? 'border-[#F0751A] bg-[#1C1917] text-white shadow-[0_12px_24px_-10px_rgba(28,25,23,0.4)]'
+                          : 'border-[#E69472]/35 bg-white text-[#1C1917] hover:border-[#F0751A]'
                       }`}
                     >
                       <span className="text-xs leading-snug font-semibold sm:text-[13px]">
                         {goal.shortLabel}
                       </span>
-                      {goal.offerTag && (
+                      {goal.offerTag ? (
                         <span
-                          className={`mt-1 inline-block text-[10px] font-medium ${
+                          className={`mt-1 inline-block text-[10px] font-semibold ${
                             active ? 'text-[#E69472]' : 'text-[#F0751A]'
                           }`}
                         >
                           {goal.offerTag}
+                        </span>
+                      ) : (
+                        <span
+                          className={`font-mono-spec mt-1 inline-block text-[10px] ${
+                            active ? 'text-[#B5B0AC]' : 'text-[#7A7A7A]'
+                          }`}
+                        >
+                          {goal.duration.split('·')[0].trim()}
                         </span>
                       )}
                     </button>
@@ -218,7 +237,7 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
               </div>
             </div>
 
-            {/* Live Clinical Snapshot Card (updates on chip click) */}
+            {/* Live Protocol Passport Card */}
             <div className="mt-6">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -226,17 +245,19 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-2xl border border-[#E69472]/40 bg-white p-5 shadow-[0_14px_30px_-18px_rgba(28,25,23,0.14)]"
+                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-2xl border border-[#E69472]/40 bg-white p-5 shadow-[0_10px_28px_-16px_rgba(28,25,23,0.14)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDEFF0] pb-3">
                     <div>
-                      <span className="font-mono-spec text-[11px] text-[#F0751A] uppercase">
-                        Selected Protocol Preview
+                      <span className="font-mono-spec text-[10px] font-semibold text-[#F0751A] uppercase">
+                        Clinical Preview
                       </span>
-                      <h3 className="text-lg font-semibold text-[#1C1917]">{activeGoal.label}</h3>
+                      <h3 className="text-base font-semibold text-[#1C1917] sm:text-lg">
+                        {activeGoal.label}
+                      </h3>
                     </div>
-                    <span className="font-mono-spec inline-flex items-center gap-1 rounded-full bg-[#FFF5F2] px-3 py-1 text-xs font-medium text-[#1C1917]">
+                    <span className="font-mono-spec inline-flex items-center gap-1 rounded-full bg-[#FFF5F2] px-3 py-1 text-[11px] font-medium text-[#1C1917]">
                       <Clock size={13} className="text-[#F0751A]" />
                       {activeGoal.duration}
                     </span>
@@ -244,11 +265,11 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
 
                   <dl className="mt-3.5 grid gap-3 text-xs sm:grid-cols-2">
                     <div>
-                      <dt className="text-[#7A7A7A]">Clinical Modality</dt>
+                      <dt className="text-[#7A7A7A]">Technology</dt>
                       <dd className="mt-0.5 font-semibold text-[#1C1917]">{activeGoal.device}</dd>
                     </div>
                     <div>
-                      <dt className="text-[#7A7A7A]">Expected Timeline</dt>
+                      <dt className="text-[#7A7A7A]">Typical Outcome</dt>
                       <dd className="mt-0.5 font-semibold text-[#1C1917]">{activeGoal.timeline}</dd>
                     </div>
                   </dl>
@@ -260,8 +281,9 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                     </span>
                     <a
                       href={KONDAPUR_INFO.phoneHref}
-                      className="font-semibold text-[#F0751A] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[#F0751A] hover:underline"
                     >
+                      <PhoneCall size={13} weight="bold" />
                       {KONDAPUR_INFO.phoneDisplay}
                     </a>
                   </div>
@@ -270,16 +292,21 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
             </div>
           </div>
 
-          {/* Right Column: Interactive Day, Time Slot & Instant Lead Form */}
-          <div className="booking-reveal flex flex-col justify-between rounded-[28px] bg-[#1C1917] p-6 text-white shadow-[0_24px_54px_-22px_rgba(28,25,23,0.45)] sm:p-9 lg:col-span-6">
+          {/* Right Panel: Interactive Appointment & Lead Form */}
+          <div className="flex flex-col justify-between bg-[#1C1917] p-6 text-white sm:p-9 lg:col-span-7">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-spec text-xs tracking-wider text-[#E69472] uppercase">
-                  Step 2 · Lock Your Kondapur Slot
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-[#EDEFF0]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-spec rounded-full bg-[#F0751A] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                    Step 02
+                  </span>
+                  <span className="text-xs font-semibold tracking-wide text-[#EDEFF0] uppercase">
+                    Lock Your Kondapur Visit Window
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[11px] text-[#EDEFF0]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#F0751A]" />
-                  TVRR Majestic · Open 10 AM – 7 PM
+                  TVRR Majestic · 10 AM – 7 PM Daily
                 </span>
               </div>
 
@@ -288,19 +315,17 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-6 rounded-2xl border border-[#E69472]/45 bg-white/[0.06] p-6"
+                  className="mt-6 rounded-2xl border border-[#E69472]/45 bg-white/[0.05] p-6"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <CheckCircle size={26} weight="fill" className="text-[#F0751A]" />
-                      <div>
-                        <p className="font-mono-spec text-[11px] text-[#E69472]">
-                          Priority Pass · {bookingCode}
-                        </p>
-                        <h3 className="text-xl font-semibold text-white">
-                          Consultation Slot Reserved
-                        </h3>
-                      </div>
+                  <div className="flex items-center gap-3">
+                    <CheckCircle size={28} weight="fill" className="text-[#F0751A]" />
+                    <div>
+                      <p className="font-mono-spec text-[11px] text-[#E69472]">
+                        Priority Pass · {bookingCode}
+                      </p>
+                      <h3 className="text-xl font-semibold text-white">
+                        Kondapur Consultation Reserved
+                      </h3>
                     </div>
                   </div>
 
@@ -314,11 +339,11 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                       <p className="mt-0.5 font-semibold text-white">{phone}</p>
                     </div>
                     <div>
-                      <span className="text-[#959595]">Selected Protocol</span>
+                      <span className="text-[#959595]">Protocol Focus</span>
                       <p className="mt-0.5 font-semibold text-[#F0751A]">{selectedTreatment}</p>
                     </div>
                     <div>
-                      <span className="text-[#959595]">Kondapur Window</span>
+                      <span className="text-[#959595]">Requested Window</span>
                       <p className="mt-0.5 font-semibold text-white">
                         {selectedDate} · {timeSlot}
                       </p>
@@ -326,15 +351,24 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                   </div>
 
                   <p className="mt-4 text-xs leading-relaxed text-[#B5B0AC]">
-                    Our Kondapur coordinator will confirm your exact doctor check-in shortly via{' '}
-                    <strong className="text-white">{contactMode}</strong>. For immediate walk-in
-                    assistance, tap below:
+                    Our Kondapur reception desk will confirm your doctor check-in shortly via{' '}
+                    <strong className="text-white">{contactMode}</strong>, or send this summary
+                    directly via WhatsApp:
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-3">
                     <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#F0751A] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#d86410]"
+                    >
+                      <WhatsappLogo size={16} weight="fill" />
+                      Send Pass on WhatsApp
+                    </a>
+                    <a
                       href={KONDAPUR_INFO.phoneHref}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#F0751A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#d86410]"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white hover:border-[#E69472]"
                     >
                       <PhoneCall size={15} weight="fill" />
                       Call {KONDAPUR_INFO.phoneDisplay}
@@ -346,26 +380,26 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                       className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white hover:border-[#E69472]"
                     >
                       <MapPin size={15} />
-                      Google Maps
+                      Directions
                     </a>
                     <button
                       type="button"
                       onClick={() => setSubmitted(false)}
-                      className="rounded-full px-3 py-2 text-xs font-medium text-[#B5B0AC] hover:text-white"
+                      className="cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-[#B5B0AC] hover:text-white"
                     >
-                      Modify details
+                      Edit details
                     </button>
                   </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-                  {/* Treatment Dropdown Synced with Left Chips */}
+                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+                  {/* Protocol Dropdown Synced with Left Triage */}
                   <div>
                     <label
                       htmlFor="ad-booking-treatment"
                       className="mb-1.5 block text-xs font-medium text-[#EDEFF0]"
                     >
-                      Selected Treatment / Concern
+                      Treatment / Concern
                     </label>
                     <select
                       id="ad-booking-treatment"
@@ -387,82 +421,86 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                     </select>
                   </div>
 
-                  {/* Interactive Day Selector */}
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-xs font-medium text-[#EDEFF0]">Preferred Visit Day</span>
-                      <button
-                        type="button"
-                        onClick={() => setCustomDateMode((prev) => !prev)}
-                        className="text-[11px] font-medium text-[#E69472] hover:text-[#F0751A]"
-                      >
-                        {customDateMode ? 'Use quick day pills' : 'Pick another date'}
-                      </button>
+                  {/* Date & Time Two-Row Clean Picker */}
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="text-xs font-medium text-[#EDEFF0]">Visit Day</span>
+                        <button
+                          type="button"
+                          onClick={() => setCustomDateMode((prev) => !prev)}
+                          className="cursor-pointer text-[11px] font-medium text-[#E69472] hover:text-[#F0751A]"
+                        >
+                          {customDateMode ? 'Quick pills' : 'Calendar date'}
+                        </button>
+                      </div>
+
+                      {customDateMode ? (
+                        <input
+                          aria-label="Choose custom visit date"
+                          type="date"
+                          value={selectedDate}
+                          onChange={(e) => setSelectedDate(e.target.value)}
+                          className="w-full rounded-xl border border-white/15 bg-[#222327] px-3.5 py-2.5 text-sm text-white focus:border-[#F0751A] focus:outline-none"
+                        />
+                      ) : (
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {upcomingDays.map((day) => {
+                            const active = selectedDate === day.value;
+                            return (
+                              <button
+                                key={day.value}
+                                type="button"
+                                onClick={() => setSelectedDate(day.value)}
+                                aria-pressed={active}
+                                className={`cursor-pointer rounded-xl border px-1.5 py-2 text-center transition-colors ${
+                                  active
+                                    ? 'border-[#F0751A] bg-[#F0751A] text-white'
+                                    : 'border-white/15 bg-white/[0.04] text-[#EDEFF0] hover:border-[#E69472]'
+                                }`}
+                              >
+                                <span className="block text-[11px] font-semibold">{day.top}</span>
+                                <span className="font-mono-spec mt-0.5 block text-[10px] opacity-85">
+                                  {day.bottom}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
 
-                    {customDateMode ? (
-                      <input
-                        aria-label="Choose custom visit date"
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
-                        className="w-full rounded-xl border border-white/15 bg-[#222327] px-4 py-2.5 text-sm text-white focus:border-[#F0751A] focus:outline-none"
-                      />
-                    ) : (
-                      <div className="grid grid-cols-4 gap-2">
-                        {upcomingDays.map((day) => {
-                          const active = selectedDate === day.value;
+                    <div>
+                      <span className="mb-1.5 block text-xs font-medium text-[#EDEFF0]">
+                        Preferred Window
+                      </span>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {TIME_SLOTS.map((slot) => {
+                          const active = timeSlot === slot.value;
                           return (
                             <button
-                              key={day.value}
+                              key={slot.value}
                               type="button"
-                              onClick={() => setSelectedDate(day.value)}
+                              onClick={() => setTimeSlot(slot.value)}
                               aria-pressed={active}
-                              className={`cursor-pointer rounded-xl border px-2 py-2.5 text-center transition-colors ${
+                              className={`cursor-pointer rounded-xl border px-2 py-2 text-center transition-colors ${
                                 active
                                   ? 'border-[#F0751A] bg-[#F0751A] text-white'
                                   : 'border-white/15 bg-white/[0.04] text-[#EDEFF0] hover:border-[#E69472]'
                               }`}
                             >
-                              <span className="block text-[11px] font-semibold">{day.top}</span>
-                              <span className="font-mono-spec mt-0.5 block text-[10px] opacity-85">
-                                {day.bottom}
+                              <span className="block text-[11px] font-semibold">{slot.label}</span>
+                              <span className="font-mono-spec mt-0.5 block text-[9px] opacity-85">
+                                {slot.hours}
                               </span>
                             </button>
                           );
                         })}
                       </div>
-                    )}
-                  </div>
-
-                  {/* Interactive Time Window Chips */}
-                  <div>
-                    <span className="mb-1.5 block text-xs font-medium text-[#EDEFF0]">
-                      Preferred Time Slot (Kondapur)
-                    </span>
-                    <div className="grid gap-2 sm:grid-cols-3">
-                      {TIME_SLOTS.map((slot) => {
-                        const active = timeSlot === slot;
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            onClick={() => setTimeSlot(slot)}
-                            aria-pressed={active}
-                            className={`cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors ${
-                              active
-                                ? 'border-[#F0751A] bg-[#F0751A] text-white'
-                                : 'border-white/15 bg-white/[0.04] text-[#EDEFF0] hover:border-[#E69472]'
-                            }`}
-                          >
-                            {slot}
-                          </button>
-                        );
-                      })}
                     </div>
                   </div>
 
-                  {/* Lead Name & Phone with Inline Field Errors */}
+                  {/* Lead Contact Fields */}
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label
@@ -485,7 +523,7 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                         className={`w-full rounded-xl border bg-white/[0.06] px-4 py-3 text-sm text-white placeholder-[#959595] transition-colors focus:outline-none ${
                           nameError
                             ? 'border-[#F0751A]'
-                            : 'border-white/15 focus:border-[#F0751A]'
+                            : 'border-white/15 focus:border-[#F0751A] focus:bg-white/[0.09]'
                         }`}
                       />
                       {nameError && (
@@ -516,7 +554,7 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                         className={`w-full rounded-xl border bg-white/[0.06] px-4 py-3 text-sm text-white placeholder-[#959595] transition-colors focus:outline-none ${
                           phoneError
                             ? 'border-[#F0751A]'
-                            : 'border-white/15 focus:border-[#F0751A]'
+                            : 'border-white/15 focus:border-[#F0751A] focus:bg-white/[0.09]'
                         }`}
                       />
                       {phoneError && (
@@ -527,10 +565,10 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                     </div>
                   </div>
 
-                  {/* Callback Preference */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="text-xs text-[#B5B0AC]">Confirm via:</span>
-                    <div className="flex flex-wrap gap-1.5">
+                  {/* Confirmation Channel + CTA */}
+                  <div className="flex flex-col gap-4 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 text-xs text-[#B5B0AC]">Reply via:</span>
                       {CONTACT_MODES.map((mode) => {
                         const active = contactMode === mode.id;
                         return (
@@ -553,23 +591,26 @@ export function AdBookingHub({ selectedTreatment, onSelectTreatment }: AdBooking
                         );
                       })}
                     </div>
-                  </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="btn-sheen mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F0751A] px-6 py-4 text-sm font-semibold text-white shadow-[0_16px_32px_-10px_rgba(240,117,26,0.55)] transition-all duration-300 hover:bg-[#d86410] active:scale-[0.98] disabled:opacity-70"
-                  >
-                    <CalendarCheck size={18} weight="bold" />
-                    <span>
-                      {submitting
-                        ? 'Locking Kondapur Slot...'
-                        : 'Confirm Kondapur Consultation Slot'}
-                    </span>
-                    {!submitting && <ArrowUpRight size={17} weight="bold" />}
-                  </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="btn-sheen inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F0751A] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_14px_28px_-10px_rgba(240,117,26,0.55)] transition-all duration-300 hover:bg-[#d86410] active:scale-[0.98] disabled:opacity-70"
+                    >
+                      <CalendarCheck size={17} weight="bold" />
+                      <span>
+                        {submitting ? 'Locking Slot...' : 'Lock Kondapur Consultation'}
+                      </span>
+                      {!submitting && <ArrowUpRight size={16} weight="bold" />}
+                    </button>
+                  </div>
                 </form>
               )}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-[11px] text-[#959595]">
+              <span>4th Floor, TVRR Majestic, Botanical Garden Rd, Kondapur</span>
+              <span>MD Dermatologists · Instant Front Desk Callback</span>
             </div>
           </div>
         </div>

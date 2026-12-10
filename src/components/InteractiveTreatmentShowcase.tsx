@@ -21,26 +21,9 @@ const FILTER_TABS: { id: TreatmentPillarId; label: string }[] = [
   { id: 'contouring', label: 'Body & RF' },
 ];
 
-export function InteractiveTreatmentShowcase({
-  activePillar,
-  onChangePillar,
-  onBookTreatment,
-}: InteractiveTreatmentShowcaseProps) {
+export function TaglineRevealSection() {
   const taglineRef = useRef<HTMLDivElement>(null);
   const [revealedCount, setRevealedCount] = useState(0);
-
-  const normalizedPillar: TreatmentPillarId =
-    activePillar === 'all' ? 'skin' : activePillar;
-  const pillarTreatments = TREATMENTS.filter((item) => item.pillar === normalizedPillar);
-
-  const [selectedId, setSelectedId] = useState(pillarTreatments[0]?.id ?? 'hydra-facial');
-
-  useEffect(() => {
-    const first = pillarTreatments[0];
-    if (first && !pillarTreatments.some((t) => t.id === selectedId)) {
-      setSelectedId(first.id);
-    }
-  }, [normalizedPillar, pillarTreatments, selectedId]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,41 +59,59 @@ export function InteractiveTreatmentShowcase({
     };
   }, []);
 
+  return (
+    <section className="bg-[#FFF5F2] py-16 sm:py-24">
+      <div ref={taglineRef} className="mx-auto max-w-[920px] px-4 text-center sm:px-8">
+        <p className="text-3xl leading-[1.22] font-semibold tracking-[-0.02em] [text-wrap:balance] sm:text-5xl">
+          {TAGLINE_WORDS.map((word, index) => {
+            const active = index < revealedCount;
+            const isHighlight =
+              word.toLowerCase().includes('thirty') || word.toLowerCase().includes('years');
+            return (
+              <span
+                key={`${word}-${index}`}
+                className={`inline-block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  active
+                    ? isHighlight
+                      ? 'text-[#F0751A] opacity-100'
+                      : 'text-[#1C1917] opacity-100'
+                    : 'text-[#1C1917] opacity-25'
+                }`}
+              >
+                {word}
+                {index < TAGLINE_WORDS.length - 1 ? '\u00A0' : ''}
+              </span>
+            );
+          })}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function InteractiveTreatmentShowcase({
+  activePillar,
+  onChangePillar,
+  onBookTreatment,
+}: InteractiveTreatmentShowcaseProps) {
+  const normalizedPillar: TreatmentPillarId =
+    activePillar === 'all' ? 'skin' : activePillar;
+  const pillarTreatments = TREATMENTS.filter((item) => item.pillar === normalizedPillar);
+
+  const [selectedId, setSelectedId] = useState(pillarTreatments[0]?.id ?? 'hydra-facial');
+
+  useEffect(() => {
+    const first = pillarTreatments[0];
+    if (first && !pillarTreatments.some((t) => t.id === selectedId)) {
+      setSelectedId(first.id);
+    }
+  }, [normalizedPillar, pillarTreatments, selectedId]);
+
   const activeItem =
     pillarTreatments.find((item) => item.id === selectedId) ?? pillarTreatments[0];
 
   return (
-    <>
-      {/* Word-by-Word Scroll Tagline Reveal */}
-      <section className="bg-[#FFF5F2] py-16 sm:py-24">
-        <div ref={taglineRef} className="mx-auto max-w-[920px] px-4 text-center sm:px-8">
-          <p className="text-3xl leading-[1.22] font-semibold tracking-[-0.02em] [text-wrap:balance] sm:text-5xl">
-            {TAGLINE_WORDS.map((word, index) => {
-              const active = index < revealedCount;
-              const isHighlight =
-                word.toLowerCase().includes('thirty') || word.toLowerCase().includes('years');
-              return (
-                <span
-                  key={`${word}-${index}`}
-                  className={`inline-block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    active
-                      ? isHighlight
-                        ? 'text-[#F0751A] opacity-100'
-                        : 'text-[#1C1917] opacity-100'
-                      : 'text-[#1C1917] opacity-25'
-                  }`}
-                >
-                  {word}
-                  {index < TAGLINE_WORDS.length - 1 ? '\u00A0' : ''}
-                </span>
-              );
-            })}
-          </p>
-        </div>
-      </section>
-
-      {/* Interactive Visual Treatment Explorer (Replaces Text-Heavy 14-Card Grid) */}
-      <section id="treatments-directory" className="scroll-mt-24 bg-white py-16 sm:py-24">
+    <section id="treatments-directory" className="scroll-mt-24 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
@@ -291,6 +292,5 @@ export function InteractiveTreatmentShowcase({
           </div>
         </div>
       </section>
-    </>
   );
 }

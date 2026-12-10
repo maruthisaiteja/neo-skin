@@ -10,7 +10,7 @@ export function PillarsSection({ onSelectPillar }: PillarsSectionProps) {
   return (
     <section
       id="pillars"
-      className="scroll-mt-24 bg-white py-16 sm:py-24"
+      className="scroll-mt-24 bg-[#FAFAFA] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">

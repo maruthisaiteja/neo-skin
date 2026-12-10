@@ -4,11 +4,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowsLeftRight,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
+  CheckCircle,
   Columns,
   MagnifyingGlassPlus,
   X,
-  CheckCircle,
 } from '@phosphor-icons/react';
 import {
   BEFORE_AFTER_CASES,
@@ -34,33 +36,30 @@ function CompareStage({ item, viewMode, large = false }: CompareStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
 
+  useEffect(() => {
+    setSplitPct(item.compareDefaultSplit ?? 50);
+  }, [item.id, item.compareDefaultSplit]);
+
   const updateFromClientX = (clientX: number) => {
     const el = stageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const raw = ((clientX - rect.left) / rect.width) * 100;
-    const clamped = Math.min(92, Math.max(8, Math.round(raw)));
-    setSplitPct(clamped);
+    setSplitPct(Math.min(92, Math.max(8, Math.round(raw))));
   };
 
   if (item.layoutMode === 'composite') {
     return (
       <div
-        className={`relative w-full overflow-hidden bg-[#1C1917] ${
-          large ? 'max-h-[68vh] min-h-[260px]' : item.aspectClass
+        className={`relative flex w-full items-center justify-center overflow-hidden bg-[#181818] ${
+          large ? 'max-h-[68vh] min-h-[300px]' : 'h-[320px] sm:h-[420px]'
         }`}
       >
         <img
           src={item.compositeImage}
           alt={`${item.title} — ${item.clinicalNote}`}
-          loading="lazy"
-          className={`h-full w-full ${
-            large || item.containMedia ? 'max-h-[68vh] object-contain' : 'object-cover'
-          }`}
+          className="h-full w-full object-contain"
         />
-        <span className="font-mono-spec pointer-events-none absolute top-3 left-3 rounded-full bg-[#1C1917]/82 px-2.5 py-1 text-[10px] font-medium text-[#EDEFF0] backdrop-blur-sm">
-          {item.categoryLabel}
-        </span>
       </div>
     );
   }
@@ -69,27 +68,25 @@ function CompareStage({ item, viewMode, large = false }: CompareStageProps) {
     const stacked = Boolean(item.stackInSplit);
     return (
       <div
-        className={`grid w-full gap-1 bg-[#EDEFF0] ${
-          stacked ? 'grid-cols-1' : 'grid-cols-2'
-        } ${large ? 'max-h-[66vh]' : item.aspectClass}`}
+        className={`grid w-full gap-1.5 bg-[#1C1917] p-1.5 ${
+          stacked ? 'grid-cols-1 grid-rows-2' : 'grid-cols-2'
+        } ${large ? 'h-[62vh] max-h-[620px]' : 'h-[320px] sm:h-[420px]'}`}
       >
-        <div className="relative h-full w-full overflow-hidden bg-[#1C1917]">
+        <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#181818]">
           <img
             src={item.beforeImage}
             alt={`${item.title} before clinical treatment`}
-            loading="lazy"
-            className="h-full w-full object-cover object-center"
+            className={`h-full w-full ${stacked ? 'object-contain' : 'object-cover object-center'}`}
           />
-          <span className="font-mono-spec pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#1C1917]/82 px-2.5 py-0.5 text-[10px] font-medium text-[#EDEFF0] backdrop-blur-sm">
+          <span className="font-mono-spec pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#1C1917]/88 px-2.5 py-0.5 text-[10px] font-medium text-[#EDEFF0] backdrop-blur-sm">
             Before
           </span>
         </div>
-        <div className="relative h-full w-full overflow-hidden bg-[#1C1917]">
+        <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#181818]">
           <img
             src={item.afterImage}
             alt={`${item.title} after NeoSkin care`}
-            loading="lazy"
-            className="h-full w-full object-cover object-center"
+            className={`h-full w-full ${stacked ? 'object-contain' : 'object-cover object-center'}`}
           />
           <span className="font-mono-spec pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-[#F0751A] px-2.5 py-0.5 text-[10px] font-semibold text-white">
             After
@@ -99,7 +96,6 @@ function CompareStage({ item, viewMode, large = false }: CompareStageProps) {
     );
   }
 
-  // Interactive Wipe Slider View (Left = Before, Right = After)
   return (
     <div
       ref={stageRef}
@@ -133,41 +129,37 @@ function CompareStage({ item, viewMode, large = false }: CompareStageProps) {
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
       }}
-      className={`relative w-full cursor-ew-resize touch-none select-none overflow-hidden bg-[#1C1917] focus:outline-2 focus:outline-offset-[-2px] focus:outline-[#F0751A] ${
-        large ? 'aspect-[4/3] max-h-[66vh]' : item.aspectClass
+      className={`relative w-full cursor-ew-resize touch-none select-none overflow-hidden bg-[#181818] focus:outline-2 focus:outline-offset-[-2px] focus:outline-[#F0751A] ${
+        large ? 'h-[62vh] max-h-[620px]' : 'h-[320px] sm:h-[420px]'
       }`}
     >
       <img
         src={item.beforeImage}
         alt={`${item.title} before`}
         draggable={false}
-        loading="lazy"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
       />
-
       <img
         src={item.afterImage}
         alt={`${item.title} after`}
         draggable={false}
-        loading="lazy"
         style={{ clipPath: `inset(0 0 0 ${splitPct}%)` }}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        className="pointer-events-none absolute inset-0 h-full w-full object-contain"
       />
 
-      {/* Divider line + tactile drag handle */}
       <div
         style={{ left: `${splitPct}%` }}
-        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(28,25,23,0.45)]"
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(28,25,23,0.65)]"
       >
-        <div className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#F0751A] text-white shadow-md">
-          <ArrowsLeftRight size={15} weight="bold" />
+        <div className="absolute top-1/2 left-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#F0751A] text-white shadow-lg">
+          <ArrowsLeftRight size={16} weight="bold" />
         </div>
       </div>
 
-      <span className="font-mono-spec pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#1C1917]/82 px-2.5 py-0.5 text-[10px] font-medium text-[#EDEFF0] backdrop-blur-sm">
+      <span className="font-mono-spec pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#1C1917]/88 px-3 py-1 text-[11px] font-medium text-[#EDEFF0] backdrop-blur-sm">
         Before
       </span>
-      <span className="font-mono-spec pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-[#F0751A] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+      <span className="font-mono-spec pointer-events-none absolute right-3 bottom-3 rounded-full bg-[#F0751A] px-3 py-1 text-[11px] font-semibold text-white">
         After
       </span>
     </div>
@@ -177,30 +169,37 @@ function CompareStage({ item, viewMode, large = false }: CompareStageProps) {
 export function HappyClientsGallerySection({ onBookTreatment }: HappyClientsGallerySectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeCategory, setActiveCategory] = useState<GalleryCategoryId>('all');
-  const [cardModes, setCardModes] = useState<Record<string, 'wipe' | 'split'>>({});
-  const [lightboxCase, setLightboxCase] = useState<BeforeAfterCase | null>(null);
-  const [lightboxMode, setLightboxMode] = useState<'wipe' | 'split'>('wipe');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [viewModeOverride, setViewModeOverride] = useState<Record<string, 'wipe' | 'split'>>({});
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const filteredCases =
     activeCategory === 'all'
       ? BEFORE_AFTER_CASES
       : BEFORE_AFTER_CASES.filter((item) => item.category === activeCategory);
 
+  const safeIndex = Math.min(activeIndex, Math.max(0, filteredCases.length - 1));
+  const currentCase = filteredCases[safeIndex] ?? BEFORE_AFTER_CASES[0];
+
+  const getMode = (item: BeforeAfterCase): 'wipe' | 'split' => {
+    if (viewModeOverride[item.id]) return viewModeOverride[item.id];
+    return item.supportsWipe ? 'wipe' : 'split';
+  };
+
+  const currentMode = getMode(currentCase);
+
   const countFor = (id: GalleryCategoryId) =>
     id === 'all'
       ? BEFORE_AFTER_CASES.length
       : BEFORE_AFTER_CASES.filter((c) => c.category === id).length;
 
-  const getMode = (item: BeforeAfterCase): 'wipe' | 'split' => {
-    if (cardModes[item.id]) return cardModes[item.id];
-    return item.supportsWipe ? 'wipe' : 'split';
+  const handleCategoryChange = (id: GalleryCategoryId) => {
+    setActiveCategory(id);
+    setActiveIndex(0);
   };
 
-  const toggleCardMode = (id: string, current: 'wipe' | 'split') => {
-    setCardModes((prev) => ({
-      ...prev,
-      [id]: current === 'wipe' ? 'split' : 'wipe',
-    }));
+  const stepCase = (dir: -1 | 1) => {
+    setActiveIndex((prev) => (prev + dir + filteredCases.length) % filteredCases.length);
   };
 
   useEffect(() => {
@@ -208,16 +207,16 @@ export function HappyClientsGallerySection({ onBookTreatment }: HappyClientsGall
     if (prefersReduced || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.gallery-card-reveal', {
-        y: 20,
+      gsap.from('.theater-reveal', {
+        y: 22,
         opacity: 0,
-        duration: 0.55,
-        stagger: 0.06,
-        ease: 'power2.out',
+        duration: 0.65,
+        stagger: 0.1,
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 80%',
+          start: 'top 82%',
           once: true,
         },
       });
@@ -227,204 +226,258 @@ export function HappyClientsGallerySection({ onBookTreatment }: HappyClientsGall
   }, []);
 
   useEffect(() => {
-    if (!lightboxCase) return;
+    if (!lightboxOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxCase(null);
+      if (e.key === 'Escape') setLightboxOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxCase]);
-
-  const openLightbox = (item: BeforeAfterCase) => {
-    setLightboxCase(item);
-    setLightboxMode(getMode(item));
-  };
+  }, [lightboxOpen]);
 
   return (
     <section
       id="happy-clients"
       ref={sectionRef}
-      className="scroll-mt-24 bg-white py-16 sm:py-24"
+      className="scroll-mt-24 bg-[#1C1917] py-16 text-white sm:py-24"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8">
-        {/* Section Heading & Clinical Verification Context */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        {/* Header & Category Selector Pills */}
+        <div className="theater-reveal flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.02em] text-[#1C1917] [text-wrap:balance] sm:text-5xl">
+            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.02em] text-white [text-wrap:balance] sm:text-5xl">
               Happy clients,{' '}
-              <span className="font-serif-accent font-normal text-[#F0751A] italic">
+              <span className="font-serif-accent font-normal text-[#E69472] italic">
                 real outcomes
               </span>
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#585858] [text-wrap:pretty] sm:text-base">
-              Verified NeoSkin before-and-after documentation across acne scar remodeling,
-              pigmentation clearance, hair density recovery, and permanent brow &amp; lip artistry.
+            <p className="mt-3 text-sm leading-relaxed text-[#B5B0AC] [text-wrap:pretty] sm:text-base">
+              Browse original NeoSkin clinical before-and-after results interactively without
+              scrolling through endless image grids.
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-2xl border border-[#EDEFF0] bg-[#FFF5F2] px-4 py-3 text-xs text-[#3D3C37] lg:max-w-sm">
-            <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0 text-[#F0751A]" />
-            <span>
-              Original NeoSkin clinical brochure photographs. Exact sitting plans and expected timelines
-              are confirmed in person by our Kondapur doctors.
-            </span>
+          <div
+            role="tablist"
+            aria-label="Filter Happy Clients Before and After Gallery"
+            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/12 bg-white/[0.04] p-1.5"
+          >
+            {GALLERY_CATEGORIES.map((cat) => {
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => handleCategoryChange(cat.id)}
+                  className={`relative cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    active ? 'text-white' : 'text-[#EDEFF0] hover:text-[#E69472]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="theaterCategoryPill"
+                      transition={{ type: 'spring', bounce: 0.18, duration: 0.42 }}
+                      className="absolute inset-0 rounded-xl bg-[#F0751A]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>{cat.label}</span>
+                    <span
+                      className={`font-mono-spec rounded-full px-1.5 py-0.5 text-[10px] ${
+                        active ? 'bg-white/20 text-white' : 'bg-white/10 text-[#B5B0AC]'
+                      }`}
+                    >
+                      {countFor(cat.id)}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Category Filter Pills with Framer Motion layoutId */}
-        <div
-          role="tablist"
-          aria-label="Filter Happy Clients Before and After Gallery"
-          className="mt-8 flex flex-wrap items-center gap-2 rounded-2xl border border-[#EDEFF0] bg-[#FFF5F2] p-2"
-        >
-          {GALLERY_CATEGORIES.map((cat) => {
-            const active = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`relative cursor-pointer rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
-                  active ? 'text-white' : 'text-[#3D3C37] hover:text-[#1C1917]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="galleryCategoryPill"
-                    transition={{ type: 'spring', bounce: 0.18, duration: 0.42 }}
-                    className="absolute inset-0 rounded-xl bg-[#F0751A]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-2">
-                  <span>{cat.label}</span>
-                  <span
-                    className={`font-mono-spec rounded-full px-1.5 py-0.5 text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-white text-[#585858]'
-                    }`}
-                  >
-                    {countFor(cat.id)}
-                  </span>
+        {/* Theater Showcase + Filmstrip Navigator */}
+        <div className="theater-reveal mt-8 grid items-stretch gap-6 lg:grid-cols-12">
+          {/* Left: High-Clarity Interactive Stage */}
+          <div className="flex flex-col overflow-hidden rounded-[26px] border border-white/12 bg-[#181818] shadow-[0_24px_56px_-22px_rgba(0,0,0,0.6)] lg:col-span-7">
+            {/* Top Stage Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-2">
+                <span className="font-mono-spec rounded-full bg-[#F0751A]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#E69472]">
+                  {currentCase.categoryLabel}
                 </span>
-              </button>
-            );
-          })}
-        </div>
+                <span className="font-mono-spec text-[11px] text-[#959595]">
+                  Case {String(safeIndex + 1).padStart(2, '0')} /{' '}
+                  {String(filteredCases.length).padStart(2, '0')}
+                </span>
+              </div>
 
-        {/* Cards Grid */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeCategory}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-          >
-            {filteredCases.map((item) => {
-              const mode = getMode(item);
-              const isWideSeries = item.id === 'facial-photo-series';
+              <div className="flex items-center gap-2">
+                {currentCase.layoutMode === 'split-pair' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setViewModeOverride((prev) => ({
+                        ...prev,
+                        [currentCase.id]: currentMode === 'wipe' ? 'split' : 'wipe',
+                      }))
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
+                  >
+                    {currentMode === 'wipe' ? (
+                      <>
+                        <Columns size={13} />
+                        Side by Side
+                      </>
+                    ) : (
+                      <>
+                        <ArrowsLeftRight size={13} />
+                        Slide Wipe
+                      </>
+                    )}
+                  </button>
+                )}
 
-              return (
-                <article
-                  key={item.id}
-                  className={`gallery-card-reveal group flex flex-col justify-between overflow-hidden rounded-[22px] border border-[#EDEFF0] bg-[#FFF5F2] transition-all duration-300 hover:-translate-y-1 hover:border-[#E69472]/70 hover:shadow-[0_14px_34px_rgba(28,25,23,0.08)] ${
-                    isWideSeries ? 'md:col-span-2 lg:col-span-3' : ''
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={`Enlarge ${currentCase.title} clinical photos`}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/18 bg-white/[0.05] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
                 >
-                  {/* Visual Top Stage */}
-                  <div className="relative overflow-hidden bg-[#1C1917]">
-                    <CompareStage item={item} viewMode={mode} />
+                  <MagnifyingGlassPlus size={14} />
+                  <span>Zoom</span>
+                </button>
+              </div>
+            </div>
 
-                    {/* Top Floating Actions */}
-                    <div className="pointer-events-none absolute top-3 right-3 left-3 flex items-center justify-between gap-2">
-                      {item.layoutMode === 'split-pair' ? (
-                        <button
-                          type="button"
-                          onClick={() => toggleCardMode(item.id, mode)}
-                          aria-label={
-                            mode === 'wipe'
-                              ? `Switch ${item.title} to side-by-side view`
-                              : `Switch ${item.title} to interactive wipe slider`
-                          }
-                          className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1C1917]/82 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-sm transition-colors hover:bg-[#F0751A]"
-                        >
-                          {mode === 'wipe' ? (
-                            <>
-                              <Columns size={13} />
-                              Side by Side
-                            </>
-                          ) : (
-                            <>
-                              <ArrowsLeftRight size={13} />
-                              Slide Wipe
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <span />
-                      )}
+            {/* Active Case Interactive Photo Area */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentCase.id}
+                initial={{ opacity: 0.45 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0.45 }}
+                transition={{ duration: 0.22 }}
+              >
+                <CompareStage item={currentCase} viewMode={currentMode} />
+              </motion.div>
+            </AnimatePresence>
 
-                      <button
-                        type="button"
-                        onClick={() => openLightbox(item)}
-                        aria-label={`Enlarge ${item.title} clinical photos`}
-                        className="pointer-events-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#1C1917]/82 text-white backdrop-blur-sm transition-colors hover:bg-[#F0751A]"
-                      >
-                        <MagnifyingGlassPlus size={15} />
-                      </button>
-                    </div>
-                  </div>
+            {/* Bottom Controls + Active Title Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5 sm:px-5">
+              <div>
+                <h3 className="text-base font-semibold text-white sm:text-lg">
+                  {currentCase.title}
+                </h3>
+                <p className="text-xs text-[#B5B0AC]">{currentCase.clinicalNote}</p>
+              </div>
 
-                  {/* Clean Concise Card Footer */}
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-spec text-[11px] font-medium text-[#F0751A]">
-                          {item.categoryLabel}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => stepCase(-1)}
+                  aria-label="Previous client outcome"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/[0.05] text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
+                >
+                  <ArrowLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepCase(1)}
+                  aria-label="Next client outcome"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-white/[0.05] text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
+                >
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Case Selector Strip & Instant Protocol Booking */}
+          <div className="flex flex-col justify-between rounded-[26px] border border-white/12 bg-[#222327] p-5 sm:p-6 lg:col-span-5">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-spec text-[11px] font-semibold text-[#E69472] uppercase">
+                  Select Client Outcome ({filteredCases.length})
+                </span>
+                <span className="font-mono-spec text-[10px] text-[#959595]">
+                  {currentCase.sourceTag}
+                </span>
+              </div>
+
+              {/* Compact Visual Thumbnail Switcher Grid */}
+              <div className="mt-4 grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                {filteredCases.map((item, idx) => {
+                  const selected = idx === safeIndex;
+                  const thumbSrc =
+                    item.layoutMode === 'composite' ? item.compositeImage : item.afterImage;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-current={selected ? 'true' : undefined}
+                      className={`group flex cursor-pointer items-center gap-2.5 rounded-xl border p-2 text-left transition-all ${
+                        selected
+                          ? 'border-[#F0751A] bg-[#F0751A]/15 text-white'
+                          : 'border-white/10 bg-white/[0.03] text-[#EDEFF0] hover:border-[#E69472]/60 hover:bg-white/[0.07]'
+                      }`}
+                    >
+                      <img
+                        src={thumbSrc}
+                        alt=""
+                        loading="lazy"
+                        className="h-11 w-14 shrink-0 rounded-lg bg-[#181818] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span className="font-mono-spec block text-[9px] text-[#E69472]">
+                          #{String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="font-mono-spec text-[10px] text-[#585858]">
-                          {item.sourceTag}
+                        <span className="mt-0.5 block truncate text-xs font-semibold">
+                          {item.title}
                         </span>
                       </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-                      <h3 className="mt-1.5 text-lg font-semibold text-[#1C1917]">{item.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#585858]">
-                        {item.clinicalNote}
-                      </p>
-                    </div>
+            {/* Matched Protocol Conversion Card */}
+            <div className="mt-5 space-y-3 border-t border-white/10 pt-4">
+              <div className="flex items-start gap-2 text-xs text-[#B5B0AC]">
+                <CheckCircle size={16} weight="fill" className="mt-0.5 shrink-0 text-[#F0751A]" />
+                <span>
+                  Suggested Kondapur protocol for this result:{' '}
+                  <strong className="text-white">{currentCase.matchedTreatment}</strong>.
+                  Individualized evaluation applies.
+                </span>
+              </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E69472]/25 pt-3.5">
-                      <span className="text-xs font-medium text-[#3D3C37]">
-                        {item.matchedTreatment}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onBookTreatment(item.matchedTreatment)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1C1917] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#F0751A]"
-                      >
-                        Book Similar
-                        <ArrowUpRight size={13} />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </motion.div>
-        </AnimatePresence>
+              <button
+                type="button"
+                onClick={() => onBookTreatment(currentCase.matchedTreatment)}
+                className="btn-sheen flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F0751A] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#d86410] active:scale-[0.98]"
+              >
+                <span>Book {currentCase.matchedTreatment}</span>
+                <ArrowUpRight size={16} weight="bold" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Lightbox Modal for High-Resolution Inspection */}
+      {/* Lightbox Modal */}
       <AnimatePresence>
-        {lightboxCase && (
+        {lightboxOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setLightboxCase(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/85 p-4 backdrop-blur-md sm:p-6"
+            onClick={() => setLightboxOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/88 p-4 backdrop-blur-md sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -440,60 +493,39 @@ export function HappyClientsGallerySection({ onBookTreatment }: HappyClientsGall
               <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                 <div>
                   <span className="font-mono-spec text-[11px] font-medium text-[#E69472]">
-                    {lightboxCase.categoryLabel} · {lightboxCase.sourceTag}
+                    {currentCase.categoryLabel} · {currentCase.sourceTag}
                   </span>
                   <h3 id="lightbox-case-title" className="text-lg font-semibold text-white">
-                    {lightboxCase.title}
+                    {currentCase.title}
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {lightboxCase.layoutMode === 'split-pair' && (
-                    <button
-                      type="button"
-                      onClick={() => setLightboxMode((m) => (m === 'wipe' ? 'split' : 'wipe'))}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
-                    >
-                      {lightboxMode === 'wipe' ? (
-                        <>
-                          <Columns size={14} />
-                          Side by Side
-                        </>
-                      ) : (
-                        <>
-                          <ArrowsLeftRight size={14} />
-                          Interactive Wipe
-                        </>
-                      )}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setLightboxCase(null)}
-                    aria-label="Close clinical case viewer"
-                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(false)}
+                  aria-label="Close clinical case viewer"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-[#F0751A] hover:bg-[#F0751A]"
+                >
+                  <X size={16} />
+                </button>
               </div>
 
               <div className="bg-[#181818]">
-                <CompareStage item={lightboxCase} viewMode={lightboxMode} large />
+                <CompareStage item={currentCase} viewMode={currentMode} large />
               </div>
 
               <div className="flex flex-col justify-between gap-4 border-t border-white/10 px-5 py-4 sm:flex-row sm:items-center">
-                <p className="text-sm text-[#EDEFF0]">{lightboxCase.clinicalNote}</p>
+                <p className="text-sm text-[#EDEFF0]">{currentCase.clinicalNote}</p>
                 <button
                   type="button"
                   onClick={() => {
-                    const treatment = lightboxCase.matchedTreatment;
-                    setLightboxCase(null);
+                    const treatment = currentCase.matchedTreatment;
+                    setLightboxOpen(false);
                     onBookTreatment(treatment);
                   }}
                   className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F0751A] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#E69472]"
                 >
-                  Book {lightboxCase.matchedTreatment}
+                  Book {currentCase.matchedTreatment}
                   <ArrowUpRight size={14} />
                 </button>
               </div>
